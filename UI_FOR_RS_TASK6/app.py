@@ -1,13 +1,20 @@
 import streamlit as st
 import pickle
-import pandas as pd
-import sklearn
-import nltk
 import joblib
 st.title("Movie Recommendation System")
-with open('c.pickle','rb') as m:
-    movies=pickle.load(m)
-similarity=joblib.load('UI_FOR_RS_TASK6/similarity.joblib')    
+@st.cache_resource
+def movie_load():
+ with open('c.pickle','rb') as m:
+    return pickle.load(m)
+@st.cache_resource 
+def similarity_load():
+   with open('UI_FOR_RS_TASK6/similarity.joblib','rb') as s:
+       return joblib.load(s)
+movies=movie_load()
+similarity=similarity_load()   
+if similarity.shape!=(len(movies),len(movies)):
+    st.write("The similarity matrix and the movies dataset do not match in size. Please check the data.")
+    st.stop()
 movies_names=movies['title'].values
 def recommend(name_of_movies):
     mi=movies[movies['title']==name_of_movies].index[0]
